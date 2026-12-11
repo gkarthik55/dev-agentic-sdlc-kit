@@ -1,0 +1,68 @@
+{
+  "_comment": "Single source of truth for per-tool install locations and verification status. Read by scripts/install.py and checked by tests. Status values: verified-docs (confirmed in the tool's official documentation), unverified (not confirmed against official documentation), not-tested (documented, but never run with the tool).",
+  "_checked": "2026-12-11",
+
+  "install_dirs": {
+    "claude": { "project": ".claude/skills", "user": "~/.claude/skills" },
+    "kiro":   { "project": ".kiro/skills",   "user": "~/.kiro/skills" },
+    "agents": { "project": ".agents/skills", "user": "~/.agents/skills" },
+    "cursor": { "project": ".cursor/skills", "user": "~/.cursor/skills" }
+  },
+
+  "tools": {
+    "claude": {
+      "name": "Claude Code",
+      "install_dir": "claude",
+      "instructions": { "file": "CLAUDE.md", "mode": "import-agents", "import_line": "@AGENTS.md" },
+      "skills_status": "verified-docs",
+      "instructions_status": "verified-docs",
+      "source": "https://code.claude.com/docs/en/skills",
+      "notes": "Reads AGENTS.md only when no CLAUDE.md exists, so the installer writes a CLAUDE.md that imports AGENTS.md."
+    },
+    "kiro": {
+      "name": "Kiro",
+      "install_dir": "kiro",
+      "instructions": { "file": "AGENTS.md", "mode": "agents-md" },
+      "skills_status": "verified-docs",
+      "instructions_status": "verified-docs",
+      "source": "https://kiro.dev/docs/skills/",
+      "notes": "Kiro CLI 3.7.1 or later also reads .agents/skills. A skill in .kiro/skills wins over one with the same name in .agents/skills. Kiro picks up AGENTS.md automatically."
+    },
+    "copilot": {
+      "name": "GitHub Copilot",
+      "install_dir": "agents",
+      "instructions": { "file": "AGENTS.md", "mode": "agents-md" },
+      "skills_status": "verified-docs",
+      "instructions_status": "verified-docs",
+      "source": "https://docs.github.com/en/copilot/concepts/agents/about-agent-skills",
+      "notes": "Reads project skills from .github/skills, .claude/skills and .agents/skills. Supported locations depend on the surface (IDE, CLI, cloud agent). If .claude/skills is also installed, the same skill may be discovered twice."
+    },
+    "gemini": {
+      "name": "Gemini CLI",
+      "install_dir": "agents",
+      "instructions": { "file": "GEMINI.md", "mode": "import-agents", "import_line": "@./AGENTS.md" },
+      "skills_status": "verified-docs",
+      "instructions_status": "verified-docs",
+      "source": "https://geminicli.com/docs/cli/skills/",
+      "notes": "Reads .gemini/skills and the .agents/skills alias. Within a tier the .agents/skills alias takes precedence. GEMINI.md supports @file imports."
+    },
+    "codex": {
+      "name": "OpenAI Codex",
+      "install_dir": "agents",
+      "instructions": { "file": "AGENTS.md", "mode": "agents-md" },
+      "skills_status": "verified-docs",
+      "instructions_status": "unverified",
+      "source": "https://learn.chatgpt.com/docs/build-skills",
+      "notes": "Skill locations confirmed in the official page. The official AGENTS.md page could not be fetched, so AGENTS.md loading is not confirmed here."
+    },
+    "cursor": {
+      "name": "Cursor",
+      "install_dir": "cursor",
+      "instructions": { "file": "AGENTS.md", "mode": "agents-md" },
+      "skills_status": "unverified",
+      "instructions_status": "unverified",
+      "source": "https://cursor.com/docs",
+      "notes": "Cursor's documentation pages redirected to an unrelated site and could not be read. The .cursor/skills location comes from Cursor forum posts only. Treat it as unconfirmed until you check Cursor's current documentation."
+    }
+  }
+}

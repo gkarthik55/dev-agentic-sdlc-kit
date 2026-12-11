@@ -1,0 +1,32 @@
+# Secrets and local configuration. Never commit these.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+mcp.json
+!mcp/*.example.json
+settings.local.json
+
+# A denylist belongs outside the repo (see docs/customization.md).
+# This entry only guards against an old in-repo file being committed by accident.
+.generic-denylist.local
+
+# Real project profiles stay local.
+.agentic-sdlc/
+
+# Backups, runtime state, build output
+*.bak
+*.bak.*
+*.zip
+dist/
+build/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Editor and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

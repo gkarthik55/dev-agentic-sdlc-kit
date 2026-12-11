@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.8", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install PyYAML (optional dependency, used by the YAML cross-check tests)
+        run: python3 -m pip install pyyaml
+
+      - name: Unit and consistency tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Validate skills
+        run: python3 scripts/validate.py --strict
+
+      - name: Check genericity
+        run: python3 scripts/check_generic.py --no-denylist
+
+      - name: Install smoke test
+        run: |
+          set -euo pipefail
+          project="$(mktemp -d)"
+          python3 scripts/install.py --list-tools
+          python3 scripts/install.py --tool claude --tool kiro --tool copilot --tool gemini --tool codex --tool cursor --target "$project"
+          for dir in .claude/skills .kiro/skills .agents/skills .cursor/skills; do
+            test -f "$project/$dir/engineering-principles/SKILL.md"
+          done
+          python3 scripts/validate.py --strict --skills-dir "$project/.claude/skills"
+          python3 scripts/install.py --tool claude --tool kiro --tool copilot --tool gemini --tool codex --tool cursor --target "$project" --uninstall
+          test -z "$(find "$project" -type f)"
+
+      - name: Setup smoke test
+        run: |
+          set -euo pipefail
+          export AGENTIC_SDLC_HOME="$(mktemp -d)"
+          project="$(mktemp -d)"
+          printf '<project><parent><artifactId>spring-boot-starter-parent</artifactId></parent></project>' > "$project/pom.xml"
+          python3 scripts/setup.py --project "$project" --stack detect --tool claude --yes
+          test -f "$project/.agentic-sdlc/profile.yaml"
+          test -f "$project/.claude/skills/project-setup/SKILL.md"
+          grep -q "Spring Boot" "$project/.agentic-sdlc/profile.yaml"
+          python3 scripts/setup.py --show --project "$project"
+          python3 scripts/validate.py --strict --skills-dir "$project/.claude/skills"
+
+  secret-scan:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Secret scan (full history)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

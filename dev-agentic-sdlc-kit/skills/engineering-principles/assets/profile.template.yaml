@@ -1,0 +1,72 @@
+# The easy way: run `python3 scripts/setup.py` from your clone of the kit. It asks a few questions,
+# detects your stack and writes this file for you.
+# By hand: copy this file to .agentic-sdlc/profile.yaml in your project.
+# Never put credentials here. Keep this file out of Git (setup does that for you).
+# Schema: skills/engineering-principles/references/profile-contract.md
+
+project: <short-name>
+
+capabilities:
+  issue_tracker_read:   { via: <tool-or-mcp-name>, project: <KEY> }
+  issue_tracker_write:  { via: <tool-or-mcp-name> }
+  code_host_read:       { via: <tool-or-mcp-name> }
+  db_query_readonly:    { via: <tool-or-mcp-name>, environments: [<env>] }   # list only environments the AI may query
+  log_search:           { via: <tool-or-mcp-name> }
+  docs_read:            { via: <tool-or-mcp-name> }
+  build:                { command: "<command>" }
+  test:                 { command: "<command>" }
+  run_locally:          { command: "<command>" }
+
+environments: [<env>]
+
+# Strictest values shown. Loosen one at a time.
+policies:
+  tracker_write: forbidden
+  db_write: forbidden
+  git: read-only
+  builds: manual
+  subagents: forbidden
+  network_probing: forbidden
+  sensitive_data: redact
+
+conventions:
+  technologies:               # optional. What the project uses, by category. For the AI's context
+    backend: ["<name>"]
+    # other categories: messaging, databases, cloud, frontend, build, testing, other
+  stacks: []                  # for example: [<name>] loads the skill stack-<name>
+  language_level: "<version>"
+  deploy_actions:             # optional
+    resources_only: "<action>"
+    method_body_change: "<action>"
+    structural_change: "<action>"
+    packaging_or_server_change: "<action>"
+
+paths:
+  project_root: "."           # absolute path of your project, or "." for the folder that holds .agentic-sdlc
+  tracking_dir: "<directory for per-ticket tracking notes>"
+  reports_dir: "<directory for saved analysis reports>"   # optional
+  knowledge_dir: ".agentic-sdlc/knowledge"                # optional. Project index, topic notes, saved sources
+
+access:                       # optional. What the AI may do per environment: read-only | ask | human-run | none
+  <env>: { database: read-only, logs: read-only }
+
+repositories:                 # optional. Use when the work spans more than one repository
+  - { name: "<name>", path: "<folder>", role: "<app | db-scripts | infra | docs>", default_branch: "<branch>" }
+
+diagnostics:                  # optional. Where to look when something fails
+  logs:
+    - { name: "<name>", kind: "<file | log-search | cloud-logs>", environment: "<env>", location: "<folder, index or log group>", how_to_read: "<tip>" }
+  correlation_id: "<header or log field that tags one request across services>"
+
+# Optional. Your own preferences. They never override a safety policy.
+preferences:
+  branch_naming: "<for example: feature/<ticket>-<summary>>"
+  commit_style: "<for example: conventional commits>"
+  notes:
+    - "<anything the AI should know about this project>"
+
+# Optional. Remove what you do not use.
+datafix:
+  header_fields: { author: "<name>", ticket_prefix: "<KEY>" }
+  environments: { research: "<env>", execute: ["<env>"] }
+  id_lookup: "<how a person fetches production IDs>"

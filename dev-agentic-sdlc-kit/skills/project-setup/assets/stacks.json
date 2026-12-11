@@ -1,0 +1,255 @@
+{
+  "_comment": "Technology catalog used by project setup. Each technology has an id, a label, a category, optional aliases, optional 'implies' (technologies that always come with it), an optional stack skill (the folder name without the 'stack-' prefix) and detection rules. A detection rule matches a file name (fnmatch, case-insensitive, against the file's base name) and optionally a regular expression in the file's text. Any matching rule detects the technology. 'weak' means the signal is only a hint and the user must confirm it. Add your own technologies here, or point setup at a different file with --catalog.",
+  "version": 1,
+
+  "categories": [
+    { "id": "backend", "label": "Backend" },
+    { "id": "messaging", "label": "Messaging" },
+    { "id": "databases", "label": "Databases" },
+    { "id": "cloud", "label": "Cloud and deployment" },
+    { "id": "frontend", "label": "Frontend" },
+    { "id": "build", "label": "Build tools" },
+    { "id": "testing", "label": "Testing" }
+  ],
+
+  "presets": {
+    "default": {
+      "label": "Java, Spring Boot and microservices with Kafka, SQL, AWS and an Angular frontend",
+      "technologies": [
+        "java", "spring", "spring-boot", "microservices",
+        "kafka",
+        "sql", "postgresql", "oracle",
+        "aws",
+        "javascript", "angular", "html", "css",
+        "maven", "gradle",
+        "junit", "mockito"
+      ]
+    }
+  },
+
+  "technologies": [
+    {
+      "id": "java", "label": "Java", "category": "backend", "skill": null,
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "java|jdk|sourceCompatibility|maven-compiler-plugin" },
+        { "file": "*.java" }
+      ]
+    },
+    {
+      "id": "kotlin", "label": "Kotlin", "category": "backend", "skill": null, "implies": ["java"],
+      "detect": [ { "file": "*.kt" }, { "file": "build.gradle.kts", "contains": "kotlin" } ]
+    },
+    {
+      "id": "spring", "label": "Spring Framework", "category": "backend", "skill": null, "aliases": ["spring core", "spring mvc"], "implies": ["java"],
+      "detect": [ { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "org\\.springframework" } ]
+    },
+    {
+      "id": "spring-boot", "label": "Spring Boot", "category": "backend", "skill": null, "aliases": ["springboot", "spring boot"], "implies": ["spring", "java"],
+      "detect": [ { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "spring-boot|org\\.springframework\\.boot" } ]
+    },
+    {
+      "id": "microservices", "label": "Microservices", "category": "backend", "skill": null, "aliases": ["micro-services", "micro services", "microservice"], "weak": true,
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "spring-cloud|resilience4j|eureka|openfeign|spring-cloud-gateway|istio|consul" },
+        { "file": ["docker-compose*.yml", "docker-compose*.yaml", "compose.yml", "compose.yaml"], "contains": "(?s)services:.*image:.*image:" }
+      ]
+    },
+    {
+      "id": "java-ee", "label": "Java EE / Jakarta EE", "category": "backend", "skill": null, "aliases": ["jakarta ee", "javaee", "jsf", "ejb"], "implies": ["java"], "weak": true,
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "javaee-api|jakartaee-api|jakarta\\.platform|payara|wildfly|openliberty|javax\\.ejb|primefaces" },
+        { "file": "faces-config.xml" },
+        { "file": "*.xhtml" }
+      ]
+    },
+    {
+      "id": "nodejs", "label": "Node.js", "category": "backend", "skill": null, "aliases": ["node"],
+      "detect": [ { "file": "package.json", "contains": "\"(express|fastify|koa|nestjs|@nestjs/core)\"" } ]
+    },
+    {
+      "id": "python", "label": "Python", "category": "backend", "skill": null,
+      "detect": [ { "file": ["requirements.txt", "pyproject.toml", "setup.py", "Pipfile"] }, { "file": "*.py" } ]
+    },
+    {
+      "id": "dotnet", "label": ".NET", "category": "backend", "skill": null, "aliases": ["c#", "csharp", "dotnet"],
+      "detect": [ { "file": ["*.csproj", "*.sln", "*.fsproj"] } ]
+    },
+    {
+      "id": "go", "label": "Go", "category": "backend", "skill": null, "aliases": ["golang"],
+      "detect": [ { "file": "go.mod" } ]
+    },
+    {
+      "id": "rust", "label": "Rust", "category": "backend", "skill": null,
+      "detect": [ { "file": "Cargo.toml" } ]
+    },
+
+    {
+      "id": "kafka", "label": "Apache Kafka", "category": "messaging", "skill": null, "aliases": ["kafka", "apache kafka"],
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "spring-kafka|kafka-clients|kafka-streams|org\\.apache\\.kafka" },
+        { "file": ["application*.yml", "application*.yaml", "application*.properties"], "contains": "spring\\.kafka|bootstrap[-.]servers" },
+        { "file": "package.json", "contains": "\"(kafkajs|node-rdkafka)\"" },
+        { "file": ["requirements.txt", "pyproject.toml"], "contains": "confluent-kafka|kafka-python|aiokafka" },
+        { "file": ["docker-compose*.yml", "docker-compose*.yaml", "compose.yml", "compose.yaml"], "contains": "kafka" }
+      ]
+    },
+    {
+      "id": "rabbitmq", "label": "RabbitMQ", "category": "messaging", "skill": null, "aliases": ["amqp"],
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "spring-boot-starter-amqp|amqp-client|rabbitmq" },
+        { "file": "package.json", "contains": "\"amqplib\"" }
+      ]
+    },
+
+    {
+      "id": "sql", "label": "SQL", "category": "databases", "skill": null, "aliases": ["relational database", "rdbms"],
+      "detect": [
+        { "file": "*.sql" },
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "flyway|liquibase|spring-boot-starter-data-jpa|spring-boot-starter-jdbc|hibernate" }
+      ]
+    },
+    {
+      "id": "postgresql", "label": "PostgreSQL", "category": "databases", "skill": null, "aliases": ["postgres", "pg", "psql"], "implies": ["sql"],
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "org\\.postgresql|postgresql" },
+        { "file": ["application*.yml", "application*.yaml", "application*.properties"], "contains": "jdbc:postgresql|postgres" },
+        { "file": ["requirements.txt", "pyproject.toml"], "contains": "psycopg|asyncpg" },
+        { "file": ["docker-compose*.yml", "docker-compose*.yaml", "compose.yml", "compose.yaml"], "contains": "image:\\s*[\"']?postgres" }
+      ]
+    },
+    {
+      "id": "oracle", "label": "Oracle Database", "category": "databases", "skill": null, "aliases": ["oracle db", "oracle database", "oracle"], "implies": ["sql"],
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "ojdbc|com\\.oracle\\.database" },
+        { "file": ["application*.yml", "application*.yaml", "application*.properties"], "contains": "jdbc:oracle" },
+        { "file": ["requirements.txt", "pyproject.toml"], "contains": "oracledb|cx_oracle" }
+      ]
+    },
+    {
+      "id": "mysql", "label": "MySQL / MariaDB", "category": "databases", "skill": null, "aliases": ["mariadb"], "implies": ["sql"],
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "mysql-connector|mariadb-java-client" },
+        { "file": ["application*.yml", "application*.yaml", "application*.properties"], "contains": "jdbc:mysql|jdbc:mariadb" }
+      ]
+    },
+    {
+      "id": "mongodb", "label": "MongoDB", "category": "databases", "skill": null, "aliases": ["mongo"],
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "mongodb|data-mongodb" },
+        { "file": "package.json", "contains": "\"(mongodb|mongoose)\"" }
+      ]
+    },
+    {
+      "id": "redis", "label": "Redis", "category": "databases", "skill": null,
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "spring-boot-starter-data-redis|jedis|lettuce" },
+        { "file": "package.json", "contains": "\"(redis|ioredis)\"" }
+      ]
+    },
+
+    {
+      "id": "aws", "label": "AWS", "category": "cloud", "skill": null, "aliases": ["amazon web services", "amazon aws"],
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "software\\.amazon\\.awssdk|com\\.amazonaws|spring-cloud-aws|aws-java-sdk" },
+        { "file": "package.json", "contains": "\"(aws-sdk|@aws-sdk/[a-z0-9-]+|aws-cdk-lib)\"" },
+        { "file": ["requirements.txt", "pyproject.toml"], "contains": "boto3|aws-cdk" },
+        { "file": ["serverless.yml", "serverless.yaml", "cdk.json", "samconfig.toml", "buildspec.yml", "buildspec.yaml"] },
+        { "file": ["template.yml", "template.yaml", "*.template.yml", "*.template.yaml"], "contains": "AWSTemplateFormatVersion|AWS::Serverless" },
+        { "file": "*.tf", "contains": "provider\\s+\"aws\"|\"hashicorp/aws\"" }
+      ]
+    },
+    {
+      "id": "azure", "label": "Microsoft Azure", "category": "cloud", "skill": null,
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "com\\.azure|azure-spring" },
+        { "file": "*.tf", "contains": "azurerm" }
+      ]
+    },
+    {
+      "id": "gcp", "label": "Google Cloud", "category": "cloud", "skill": null, "aliases": ["google cloud platform"],
+      "detect": [
+        { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "com\\.google\\.cloud" },
+        { "file": "*.tf", "contains": "provider\\s+\"google\"" },
+        { "file": "app.yaml", "contains": "runtime:" }
+      ]
+    },
+    {
+      "id": "docker", "label": "Docker", "category": "cloud", "skill": null,
+      "detect": [ { "file": ["Dockerfile", "Dockerfile.*", "docker-compose*.yml", "docker-compose*.yaml", "compose.yml", "compose.yaml"] } ]
+    },
+    {
+      "id": "kubernetes", "label": "Kubernetes", "category": "cloud", "skill": null, "aliases": ["k8s"],
+      "detect": [
+        { "file": ["Chart.yaml", "kustomization.yaml", "kustomization.yml"] },
+        { "file": ["*.yaml", "*.yml"], "contains": "(?m)^kind:\\s*(Deployment|StatefulSet|DaemonSet)\\b" }
+      ]
+    },
+    {
+      "id": "terraform", "label": "Terraform", "category": "cloud", "skill": null,
+      "detect": [ { "file": "*.tf" } ]
+    },
+
+    {
+      "id": "javascript", "label": "JavaScript", "category": "frontend", "skill": null, "aliases": ["js", "ecmascript"],
+      "detect": [ { "file": "package.json" }, { "file": ["*.js", "*.mjs"] } ]
+    },
+    {
+      "id": "typescript", "label": "TypeScript", "category": "frontend", "skill": null, "aliases": ["ts"], "implies": ["javascript"],
+      "detect": [ { "file": "tsconfig.json" }, { "file": "package.json", "contains": "\"typescript\"" } ]
+    },
+    {
+      "id": "angular", "label": "Angular", "category": "frontend", "skill": null, "aliases": ["angular cli"], "implies": ["typescript", "javascript", "html", "css"],
+      "detect": [ { "file": "angular.json" }, { "file": "package.json", "contains": "\"@angular/core\"" } ]
+    },
+    {
+      "id": "html", "label": "HTML", "category": "frontend", "skill": null, "aliases": ["html5"],
+      "detect": [ { "file": ["*.html", "*.htm"] } ]
+    },
+    {
+      "id": "css", "label": "CSS", "category": "frontend", "skill": null, "aliases": ["css3", "scss", "sass", "less"],
+      "detect": [ { "file": ["*.css", "*.scss", "*.sass", "*.less"] } ]
+    },
+    {
+      "id": "react", "label": "React", "category": "frontend", "skill": null, "implies": ["javascript"],
+      "detect": [ { "file": "package.json", "contains": "\"react\"" } ]
+    },
+    {
+      "id": "vue", "label": "Vue", "category": "frontend", "skill": null, "implies": ["javascript"],
+      "detect": [ { "file": "package.json", "contains": "\"vue\"" } ]
+    },
+
+    {
+      "id": "maven", "label": "Maven", "category": "build", "skill": null, "aliases": ["mvn"],
+      "detect": [ { "file": ["pom.xml", "mvnw"] } ]
+    },
+    {
+      "id": "gradle", "label": "Gradle", "category": "build", "skill": null,
+      "detect": [ { "file": ["build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "gradlew"] } ]
+    },
+    {
+      "id": "npm", "label": "npm", "category": "build", "skill": null, "aliases": ["node package manager"],
+      "detect": [ { "file": ["package-lock.json", "package.json"] } ]
+    },
+
+    {
+      "id": "junit", "label": "JUnit", "category": "testing", "skill": null, "aliases": ["junit5", "junit 5", "junit4", "jupiter"], "implies": ["java"],
+      "detect": [ { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "junit" } ]
+    },
+    {
+      "id": "mockito", "label": "Mockito", "category": "testing", "skill": null, "implies": ["java"],
+      "detect": [ { "file": ["pom.xml", "build.gradle", "build.gradle.kts"], "contains": "mockito|spring-boot-starter-test" } ]
+    },
+    {
+      "id": "jasmine", "label": "Jasmine / Karma", "category": "testing", "skill": null, "aliases": ["karma"],
+      "detect": [ { "file": "package.json", "contains": "\"(jasmine-core|karma)\"" } ]
+    },
+    {
+      "id": "jest", "label": "Jest", "category": "testing", "skill": null,
+      "detect": [ { "file": ["jest.config.js", "jest.config.ts"] }, { "file": "package.json", "contains": "\"jest\"" } ]
+    },
+    {
+      "id": "pytest", "label": "pytest", "category": "testing", "skill": null,
+      "detect": [ { "file": ["pytest.ini", "conftest.py"] }, { "file": ["requirements.txt", "pyproject.toml"], "contains": "pytest" } ]
+    }
+  ]
+}

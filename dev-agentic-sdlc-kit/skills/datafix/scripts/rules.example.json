@@ -1,0 +1,20 @@
+{
+  "dialect": "postgresql",
+  "tenant_column": "account_id",
+  "audit_source_column": "last_modified_source",
+  "soft_delete_flag_column": "is_archived",
+  "soft_delete_date_column": "archived_at",
+  "soft_delete_user_column": "archived_by",
+  "wrong_soft_delete_date_names": ["archive_date"],
+  "numeric_columns": ["account_id", "id", "customer_id"],
+  "no_tenant_tables": ["system_settings"],
+  "no_audit_source_tables": ["system_settings"],
+  "required_pairs": [
+    {
+      "if_contains": "call remove_attachment",
+      "require": "remaining_uploads",
+      "message": "calls remove_attachment but never checks for leftover upload rows",
+      "level": "error"
+    }
+  ]
+}

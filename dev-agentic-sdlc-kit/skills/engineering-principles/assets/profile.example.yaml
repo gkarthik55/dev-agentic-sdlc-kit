@@ -1,0 +1,72 @@
+# Fictional example. Acme Webshop does not exist.
+# Shows a typical setup for a small web team.
+
+project: acme-webshop
+
+capabilities:
+  issue_tracker_read:  { via: tracker-mcp, project: SHOP }
+  code_host_read:      { via: code-host-mcp }
+  db_query_readonly:   { via: postgres-staging, environments: [staging] }
+  log_search:          { via: log-platform-mcp }
+  build:               { command: "./gradlew assemble" }
+  test:                { command: "./gradlew test" }
+  run_locally:         { command: "./gradlew bootRun" }
+
+environments: [local, staging, production]
+
+policies:
+  tracker_write: ask        # draft comments, wait for approval
+  db_write: forbidden
+  git: read-only
+  builds: allowed
+  subagents: allowed
+  network_probing: forbidden
+  sensitive_data: redact
+
+conventions:
+  technologies:
+    backend: ["Java", "Spring Framework", "Spring Boot"]
+    databases: ["SQL", "PostgreSQL"]
+    frontend: ["JavaScript", "TypeScript", "Angular", "HTML", "CSS"]
+    build: ["Gradle", "npm"]
+    testing: ["JUnit", "Mockito"]
+  stacks: []
+  language_level: "17"
+  deploy_actions:
+    resources_only: "Reload the page"
+    method_body_change: "Restart the dev server"
+    structural_change: "Restart the dev server"
+    packaging_or_server_change: "Rebuild the container image"
+
+paths:
+  project_root: "."
+  tracking_dir: "docs/tickets"
+  reports_dir: "docs/reports"
+  knowledge_dir: "docs/knowledge"
+
+access:
+  local:      { database: read-only, logs: read-only }
+  staging:    { database: read-only, logs: read-only }
+  production: { database: human-run, logs: ask }
+
+repositories:
+  - { name: "webshop", path: ".", role: "app", default_branch: "main" }
+  - { name: "webshop-db", path: "../webshop-db", role: "db-scripts", default_branch: "main", notes: "Current PostgreSQL scripts. The old folder is legacy." }
+
+diagnostics:
+  logs:
+    - { name: "app-local", kind: "file", environment: "local", location: "./logs", how_to_read: "Newest file first. Search by correlation ID." }
+    - { name: "app-staging", kind: "log-search", environment: "staging", location: "index webshop_staging", how_to_read: "Search by correlation ID, last 24 hours." }
+    - { name: "app-cloud", kind: "cloud-logs", environment: "staging", location: "log group /webshop/staging/app", how_to_read: "Filter by ERROR, then by request ID." }
+  correlation_id: "Header X-Request-ID, logged as requestId"
+
+preferences:
+  branch_naming: "feature/<ticket>-<summary>"
+  commit_style: "conventional commits"
+  notes:
+    - "Money amounts are stored in cents."
+
+datafix:
+  header_fields: { author: "Example Dev", ticket_prefix: "SHOP" }
+  environments: { research: "staging", execute: ["staging", "production"] }
+  id_lookup: "Ask the support engineer for production IDs"
