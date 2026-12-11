@@ -1,0 +1,204 @@
+# dev-agentic-sdlc-kit
+
+## Project Overview
+
+An AI-powered, context-engineered and repository-aware Software Development Life Cycle (SDLC) framework built around Kiro, Steering files, reusable AI Skills, specialized agents, MCP integrations and Git repositories.
+
+The objective is to make AI agents understand the application's architecture, business workflows, coding standards, development environment and operational procedures before performing development activities.
+
+The framework focuses on three key principles:
+
+- **Lighter Context:** Load only the information required for the current task instead of loading all project documentation upfront.
+- **Lower Token Consumption:** Optimize context usage through on-demand loading, reusable knowledge and local documentation.
+- **Better Accuracy:** Provide relevant project context, clear engineering rules and task-specific instructions to reduce hallucinations and incorrect implementations.
+
+## Core Capabilities
+
+### 1. Project Context and Steering Management
+
+Use Kiro Steering files to establish project-specific context, policies and engineering standards.
+
+- Maintain project-specific Steering files inside `.kiro/steering/`.
+- Define architecture, technology stack, business workflows and coding standards.
+- Maintain development environment and database guidelines.
+- Document logging locations for local, QA, staging and production environments.
+- Define security policies, access restrictions and development workflows.
+- Keep Steering files declarative, specific and concise.
+- Support local and global Steering configurations where appropriate.
+
+### 2. Context Engineering and On-Demand Knowledge Loading
+
+Optimize how project knowledge is provided to AI agents.
+
+- Maintain a lightweight project index or knowledge map as the entry point.
+- Load detailed architecture documents, technical specifications and instructions only when required.
+- Organize documentation into reusable, topic-specific files.
+- Avoid loading large documentation and unnecessary context in every conversation.
+- Maintain investigation results and task progress in local Markdown files.
+- Fetch remote Jira tickets, Confluence pages and repository information when needed, then reuse locally saved results.
+- Reference source files and documentation paths to maintain traceability.
+
+**Objective:** Reduce context consumption while preserving access to all relevant project knowledge.
+
+### 3. Reusable Kiro Skills
+
+Create task-specific reusable Kiro Skills that define how particular engineering activities should be performed.
+
+Suggested Skills:
+
+- Jira Ticket Analysis
+- Root Cause Analysis
+- Code Flow Tracing
+- Database Investigation
+- Log Analysis
+- Code Implementation
+- Code Review
+- Regression Analysis
+- Test Case Generation
+- Technical Documentation
+- Release Notes Generation
+
+Skills should contain focused procedures, relevant examples, checklists and expected output formats rather than duplicating the entire project context.
+
+### 4. Specialized AI Agents
+
+Create specialized agents for repeatable engineering workflows.
+
+Examples:
+
+- **Jira Analysis Agent:** Understand requirements, ticket history and related defects.
+- **Epic Reviewer Agent:** Review requirements, investigate existing functionality and identify gaps.
+- **Code Researcher Agent:** Investigate repository structure, dependencies and application workflows.
+- **Developer Agent:** Implement approved changes following project standards.
+- **Code Review Agent:** Identify defects, security issues and regression risks.
+- **Testing Agent:** Identify test scenarios and coverage gaps.
+- **Release Documentation Agent:** Generate release notes from Jira tickets and Git history.
+
+Use an orchestrator-and-specialist model where appropriate. Heavy research can be performed in a separate context window, returning concise summaries with file paths and evidence.
+
+### 5. Git Repository Integration
+
+Connect AI agents to the actual source code repository.
+
+- Understand project structure, modules, dependencies and architecture.
+- Investigate existing implementations and reusable utilities.
+- Trace application flows across UI, controller, service and database layers.
+- Review Git history and code changes.
+- Identify potential regression impacts.
+- Follow repository-specific development and branching standards.
+
+### 6. MCP Integrations and External Tool Access
+
+Use Model Context Protocol (MCP) to connect AI agents with external enterprise systems.
+
+Proposed integrations:
+
+- Git repository.
+- Jira.
+- Confluence.
+- Splunk.
+- AWS CloudWatch.
+- PostgreSQL QA database.
+- PostgreSQL staging database.
+- Production database, subject to explicit authorization.
+
+Define access permissions, environment restrictions and approval requirements for every integration.
+
+Read-only access should be the default for investigation activities.
+
+### 7. Logging and Observability
+
+Maintain centralized logging and troubleshooting instructions through Steering files.
+
+- Local application log locations.
+- QA, staging and production log references.
+- Splunk index and search guidelines.
+- AWS CloudWatch log group references.
+- Correlation ID and trace ID investigation.
+- Application error investigation procedures.
+- Environment-specific logging and access policies.
+
+Enable AI agents to investigate application failures using actual logs before suggesting code changes.
+
+### 8. Spec-Driven Development
+
+Use Kiro Spec Mode for structured feature development.
+
+Follow a requirements → design → implementation workflow.
+
+- Understand and clarify business requirements.
+- Identify functional and non-functional requirements.
+- Document technical design and architectural decisions.
+- Break implementation into manageable tasks.
+- Review requirements and design before implementation.
+- Execute development tasks against the approved specification.
+- Verify implementation against acceptance criteria.
+
+Use Vibe Mode for exploratory investigation, quick questions, brainstorming and bounded development tasks.
+
+### 9. Standardized SDLC Workflows
+
+Establish consistent workflows for engineering activities.
+
+- Requirement and ticket analysis.
+- Epic and feature review.
+- Technical investigation.
+- Root cause analysis.
+- Implementation planning.
+- Code modification.
+- Unit and integration testing.
+- Code review.
+- Regression analysis.
+- Release documentation.
+
+### 10. Local Knowledge and State Management
+
+Avoid repeatedly fetching and processing the same information.
+
+- Maintain local copies of relevant Jira and Confluence content.
+- Store investigation findings in Markdown files.
+- Maintain ticket-specific progress and decisions.
+- Save reusable technical documentation and architecture references.
+- Reference local files and source paths when continuing work.
+- Keep task-specific state separate from permanent project knowledge.
+
+### 11. Security and Governance
+
+Define clear boundaries for AI-assisted development.
+
+- Read-only access by default.
+- Environment-specific database permissions.
+- No unrestricted production access.
+- Protect credentials, tokens and sensitive healthcare information.
+- Require approval for restricted write operations.
+- Define allowed and prohibited tool operations.
+- Maintain traceability for important investigation and execution activities.
+- Ensure human review for high-impact changes.
+
+### 12. Context and Effort Optimization
+
+Apply task-based reasoning and context management.
+
+- Use appropriate reasoning effort based on task complexity.
+- Use lower effort for simple, mechanical tasks.
+- Use medium effort for routine development activities.
+- Use high effort for multi-file implementation and cross-layer investigations.
+- Use maximum available effort for complex root cause analysis and critical architectural decisions.
+- Avoid unnecessary context switching and repeated context loading.
+- Keep the primary agent's working context focused on the current task.
+
+## Expected Outcome
+
+A reusable, configurable and secure AI-assisted engineering framework that can be adapted to different enterprise software projects.
+
+The framework aims to:
+
+1. Reduce repetitive developer instructions.
+2. Improve AI understanding of existing enterprise applications.
+3. Reduce unnecessary context and token consumption.
+4. Improve investigation accuracy and root cause identification.
+5. Standardize development, testing and code review practices.
+6. Integrate AI agents with real engineering tools and enterprise systems.
+7. Improve developer productivity while retaining human control over critical operations.
+
+The initial implementation will use a real enterprise application as the reference project. Once validated, the reusable Steering templates, Skills, agent definitions, MCP configurations and SDLC workflows can be extracted into a technology-independent toolkit.
